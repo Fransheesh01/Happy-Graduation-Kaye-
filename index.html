@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Congratulations, Kaye! 🎓</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #c8960b;
+    --gold-light: #f5d97a;
+    --gold-pale: #fffbe8;
+    --cream: #fdf8ee;
+    --dark: #1a1508;
+    --text: #3a2e10;
+    --muted: #8a7a50;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── INTRO SCREEN ── */
+  #intro {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: var(--dark);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    transition: opacity 1s ease, visibility 1s ease;
+  }
+  #intro.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+  .intro-initials {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(5rem, 18vw, 9rem);
+    font-weight: 300;
+    color: #fff;
+    letter-spacing: 0.1em;
+    line-height: 1;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.3s forwards;
+  }
+  .intro-initials span { color: var(--gold-light); font-style: italic; }
+
+  .intro-bar {
+    width: 0;
+    height: 1.5px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+    opacity: 0;
+    animation: fadeUp 0.5s ease 0.6s forwards, growBar 1.4s ease 0.8s forwards;
+  }
+  @keyframes growBar { from { width: 0; } to { width: 100px; } }
+
+  .intro-year {
+    font-size: 0.68rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+    opacity: 0;
+    animation: fadeUp 1s ease 0.9s forwards;
+  }
+
+  /* ── MUSIC BUTTON ── */
+  #music-btn {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    z-index: 1000;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(245,217,122,0.35);
+    background: rgba(26,21,8,0.8);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  #music-btn:hover { border-color: var(--gold-light); }
+
+  .music-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 2.5px;
+    height: 16px;
+  }
+  .music-bar {
+    width: 3px;
+    background: var(--gold-light);
+    border-radius: 2px;
+    animation: barBounce 0.7s ease-in-out infinite alternate;
+  }
+  .music-bar:nth-child(1) { height: 6px;  animation-delay: 0s; }
+  .music-bar:nth-child(2) { height: 13px; animation-delay: 0.18s; }
+  .music-bar:nth-child(3) { height: 8px;  animation-delay: 0.09s; }
+  .music-bar:nth-child(4) { height: 11px; animation-delay: 0.27s; }
+
+  #music-btn.muted .music-bar { animation: none; height: 4px !important; opacity: 0.3; }
+
+  @keyframes barBounce {
+    from { transform: scaleY(0.35); }
+    to   { transform: scaleY(1); }
+  }
+
+  /* ── SECTION 1: PHOTO SLIDESHOW ── */
+  #slideshow {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--dark);
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+    background-size: cover;
+    background-position: center;
+  }
+
+  .slide:nth-child(1) { background-color: #2a1f0a; background-image: url('kaye1.jpg'); }
+  .slide:nth-child(2) { background-color: #1a2a1a; background-image: url('kaye4.jpg'); }
+  .slide:nth-child(3) { background-color: #1a1a2a; background-image: url('kaye5.jpg'); }
+  .slide:nth-child(4) { background-color: #2a1a1a; background-image: url('hi1.jpg'); }
+  .slide:nth-child(5) { background-color: #1a2a20; background-image: url('hi2.jpg'); }
+
+  .slide.active { opacity: 1; }
+
+  .slide-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.55) 100%);
+  }
+
+  .slide-content {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 2; text-align: center; padding: 2rem;
+  }
+
+  .slide-eyebrow {
+    font-size: 0.7rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold-light); margin-bottom: 1.2rem;
+    opacity: 0; animation: fadeUp 1s ease 0.4s forwards;
+  }
+
+  .slide-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 9vw, 7rem);
+    font-weight: 300; color: #fff; line-height: 1.05;
+    opacity: 0; animation: fadeUp 1s ease 0.7s forwards;
+  }
+  .slide-title em { font-style: italic; color: var(--gold-light); }
+
+  .scroll-hint {
+    position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+    z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+    color: rgba(255,255,255,0.5); font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase;
+    opacity: 0; animation: fadeUp 1s ease 1.5s forwards;
+  }
+  .scroll-line {
+    width: 1px; height: 40px; background: rgba(255,255,255,0.25);
+    animation: scrollPulse 2s ease infinite;
+  }
+  @keyframes scrollPulse {
+    0%   { transform: scaleY(0); transform-origin: top; }
+    50%  { transform: scaleY(1); transform-origin: top; }
+    51%  { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  .slide-dots { position: absolute; bottom: 2rem; right: 2rem; z-index: 3; display: flex; gap: 6px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.3); cursor: pointer; transition: background 0.3s; }
+  .dot.active { background: var(--gold-light); }
+
+  /* ── SECTION 2: HERO ── */
+  #hero { padding: 7rem 2rem; text-align: center; position: relative; overflow: hidden; }
+  #hero::before {
+    content: ''; position: absolute; top: -60px; left: 50%; transform: translateX(-50%);
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(245,217,122,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-cap { font-size: 4rem; margin-bottom: 1.5rem; display: block; animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+
+  .hero-label { font-size: 0.7rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold); margin-bottom: 1rem; }
+
+  .hero-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.8rem, 7vw, 5.5rem);
+    font-weight: 300; color: var(--dark); line-height: 1.1; margin-bottom: 0.5rem;
+  }
+  .hero-name span { font-style: italic; color: var(--gold); }
+
+  .hero-sub { font-size: 0.85rem; color: var(--muted); letter-spacing: 0.1em; margin-bottom: 2rem; }
+
+  .divider-ornament { display: flex; align-items: center; justify-content: center; gap: 1rem; margin: 2rem auto; max-width: 400px; }
+  .divider-line { flex: 1; height: 0.5px; background: var(--gold-light); }
+  .divider-diamond { width: 6px; height: 6px; background: var(--gold); transform: rotate(45deg); flex-shrink: 0; }
+
+  .hero-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem; font-style: italic; color: var(--muted);
+    max-width: 500px; margin: 0 auto; line-height: 1.6;
+  }
+
+  /* ── SECTION 3: FRIENDS' VIDEOS ── */
+  #friends { padding: 5rem 2rem; background: var(--dark); text-align: center; }
+
+  .section-label { font-size: 0.68rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.8rem; }
+  .section-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 300; color: #fff; margin-bottom: 0.5rem; }
+  .section-sub { font-size: 0.85rem; color: rgba(255,255,255,0.4); margin-bottom: 3.5rem; }
+
+  .videos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem; max-width: 900px; margin: 0 auto;
+  }
+
+  .video-card {
+    background: rgba(255,255,255,0.05);
+    border: 0.5px solid rgba(245,217,122,0.2);
+    border-radius: 16px; overflow: hidden; cursor: pointer; position: relative;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .video-card:hover { transform: translateY(-4px); border-color: rgba(245,217,122,0.5); }
+
+  .video-wrapper { position: relative; aspect-ratio: 9/16; background: #111; overflow: hidden; }
+  .video-wrapper video { width: 100%; height: 100%; object-fit: cover; }
+
+  .video-play-overlay {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.35); transition: background 0.2s;
+  }
+  .video-card:hover .video-play-overlay { background: rgba(0,0,0,0.2); }
+
+  .play-btn {
+    width: 54px; height: 54px; border-radius: 50%;
+    background: rgba(245,217,122,0.15); border: 1.5px solid var(--gold-light);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 0.8rem; transition: background 0.2s;
+  }
+  .video-card:hover .play-btn { background: rgba(245,217,122,0.3); }
+  .play-btn svg { margin-left: 3px; }
+
+  .video-card-info { padding: 1rem 1.2rem; text-align: left; }
+  .friend-name { font-weight: 500; font-size: 0.95rem; color: #fff; margin-bottom: 0.2rem; }
+  .friend-note { font-size: 0.75rem; color: rgba(255,255,255,0.4); }
+
+  /* ── SECTION 4: MESSAGE ── */
+  #message { padding: 7rem 2rem; text-align: center; position: relative; overflow: hidden; background: var(--cream); }
+  #message::before {
+    content: '"'; position: absolute; top: 2rem; left: 50%; transform: translateX(-50%);
+    font-family: 'Cormorant Garamond', serif; font-size: 18rem;
+    color: rgba(200,150,11,0.05); line-height: 1; pointer-events: none; user-select: none;
+  }
+
+  .message-card { max-width: 640px; margin: 0 auto; position: relative; z-index: 1; }
+
+  .message-body {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.15rem, 2.5vw, 1.4rem);
+    line-height: 1.9; color: var(--text); margin-bottom: 2.5rem;
+  }
+  .message-body em { font-style: italic; color: var(--gold); }
+
+  .message-sig { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
+  .sig-from { font-size: 0.75rem; letter-spacing: 0.15em; color: var(--muted); text-transform: uppercase; }
+  .sig-name { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-style: italic; color: var(--gold); }
+
+  /* ── SECTION 5: CLOSING ── */
+  #closing { position: relative; padding: 7rem 2rem; background: var(--dark); text-align: center; overflow: hidden; }
+  #closing canvas { position: absolute; inset: 0; pointer-events: none; }
+  .closing-content { position: relative; z-index: 2; }
+
+  .closing-year { font-size: 0.7rem; letter-spacing: 0.4em; color: var(--gold); text-transform: uppercase; margin-bottom: 1.5rem; }
+  .closing-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.5rem, 7vw, 5rem); font-weight: 300; color: #fff; line-height: 1.1; margin-bottom: 1rem; }
+  .closing-title em { font-style: italic; color: var(--gold-light); }
+  .closing-tagline { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.2rem; color: rgba(255,255,255,0.5); margin-bottom: 3rem; }
+
+  .path-row { display: flex; align-items: center; justify-content: center; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 2rem; }
+  .path-chip { padding: 0.4rem 1rem; border: 0.5px solid rgba(245,217,122,0.3); border-radius: 30px; font-size: 0.8rem; color: rgba(255,255,255,0.7); }
+  .path-chip.current { background: rgba(245,217,122,0.12); border-color: var(--gold-light); color: var(--gold-light); font-weight: 500; }
+  .path-arrow { color: rgba(245,217,122,0.4); font-size: 0.9rem; }
+  .closing-heart { font-size: 1.5rem; display: block; margin-top: 1rem; animation: float 3s ease-in-out infinite; }
+
+  /* ── MOBILE & TABLET ── */
+  @media (max-width: 768px) {
+    #hero { padding: 4rem 1.5rem; }
+    .hero-cap { font-size: 3rem; }
+    .hero-tagline { font-size: 1.15rem; }
+    #friends { padding: 4rem 1.2rem; }
+    .videos-grid { grid-template-columns: 1fr; max-width: 340px; }
+    #message { padding: 4rem 1.5rem; }
+    .message-body { font-size: 1.05rem; }
+    #closing { padding: 5rem 1.5rem; }
+    .path-chip { font-size: 0.72rem; padding: 0.35rem 0.75rem; }
+    .slide-dots { bottom: 1.2rem; right: 1.2rem; }
+    .scroll-hint { display: none; }
+    #music-btn { bottom: 1rem; right: 1rem; }
+  }
+
+  @media (max-width: 400px) {
+    .hero-name { font-size: 2.4rem !important; }
+    .section-title { font-size: 1.8rem !important; }
+    .closing-title { font-size: 2.2rem !important; }
+    .videos-grid { max-width: 100%; }
+  }
+
+  @media (min-width: 768px) and (max-width: 1024px) {
+    .videos-grid { grid-template-columns: repeat(2, 1fr); max-width: 680px; }
+    #hero, #message, #closing { padding-left: 3rem; padding-right: 3rem; }
+  }
+
+  @media (hover: none) {
+    .dot { width: 10px; height: 10px; }
+    .play-btn { width: 62px; height: 62px; }
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- ══ INTRO SCREEN ══ -->
+<div id="intro">
+  <div class="intro-initials">K<span>.</span>A<span>.</span>A<span>.</span></div>
+  <div class="intro-bar"></div>
+  <p class="intro-year">Senior High School · UST · 2026</p>
+</div>
+
+<!-- ══ MUSIC BUTTON ══ -->
+<audio id="bg-music" loop>
+  <source src="music.mp3" type="audio/mpeg"/>
+</audio>
+
+<button id="music-btn" class="muted" onclick="toggleMusic()" title="Toggle music" aria-label="Toggle music">
+  <div class="music-bars">
+    <div class="music-bar"></div>
+    <div class="music-bar"></div>
+    <div class="music-bar"></div>
+    <div class="music-bar"></div>
+  </div>
+</button>
+
+<!-- ══ SECTION 1: SLIDESHOW ══ -->
+<section id="slideshow">
+  <div class="slide active"></div>
+  <div class="slide"></div>
+  <div class="slide"></div>
+  <div class="slide"></div>
+  <div class="slide"></div>
+
+  <div class="slide-overlay"></div>
+
+  <div class="slide-content">
+    <p class="slide-eyebrow">Senior High School Graduate · UST · 2026</p>
+    <h1 class="slide-title">Kaye<br><em>Alessandra</em><br>Aquino</h1>
+  </div>
+
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    scroll
+  </div>
+
+  <div class="slide-dots" id="slide-dots"></div>
+</section>
+
+<!-- ══ SECTION 2: HERO ══ -->
+<section id="hero">
+  <span class="hero-cap">🎓</span>
+  <p class="hero-label reveal">Class of 2026</p>
+  <h2 class="hero-name reveal">Congratulations,<br><span>Kaye!</span></h2>
+  <p class="hero-sub reveal">University of Santo Tomas</p>
+
+  <div class="divider-ornament reveal">
+    <div class="divider-line"></div>
+    <div class="divider-diamond"></div>
+    <div class="divider-line"></div>
+  </div>
+
+  <p class="hero-tagline reveal">You set your sights on something — and you simply made it happen. That's always been you.</p>
+</section>
+
+<!-- ══ SECTION 3: FRIENDS' VIDEOS ══ -->
+<section id="friends">
+  <p class="section-label reveal">From the people who love you</p>
+  <h2 class="section-title reveal">Messages from<br><em style="font-style:italic;color:var(--gold-light)">your people</em></h2>
+  <p class="section-sub reveal">Tap a card to play</p>
+
+  <div class="videos-grid">
+    <div class="video-card" onclick="toggleVideo(this)">
+      <div class="video-wrapper">
+        <video preload="none" playsinline webkit-playsinline>
+          <source src="Jill.mp4" type="video/mp4"/>
+        </video>
+        <div class="video-play-overlay">
+          <div class="play-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21" fill="#f5d97a"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="video-card-info">
+        <p class="friend-name">Jillian Reysoma</p>
+        <p class="friend-note">wishes you the best 💛</p>
+      </div>
+    </div>
+    <div class="video-card" onclick="toggleVideo(this)">
+      <div class="video-wrapper">
+        <video preload="none" playsinline webkit-playsinline>
+          <source src="Leira.mp4" type="video/mp4"/>
+        </video>
+        <div class="video-play-overlay">
+          <div class="play-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21" fill="#f5d97a"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="video-card-info">
+        <p class="friend-name">Leira Mae Cuachon</p>
+        <p class="friend-note">wishes you the best 💛</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SECTION 4: KIKO'S MESSAGE ══ -->
+<section id="message">
+  <div class="message-card">
+    <p class="section-label reveal">A note from Kiko</p>
+    <h2 class="section-title reveal" style="color:var(--dark);margin-bottom:2.5rem;">For you, <em style="font-style:italic;color:var(--gold)">Kaye</em></h2>
+
+    <div class="message-body reveal">
+      <p>Congratulations, Kaye. Your dedication and hard work have finally paid off. From countless sleepless nights to early mornings — <em>you made it.</em> You are officially a Senior High School graduate.</p>
+      <br>
+      <p>As you walk across that stage, carry every bit of effort you've poured into this moment with you. Receive your diploma with confidence, a smile, and warm hugs for the people who cheered you on.</p>
+      <br>
+      <p>I know you're carrying a little heaviness about the honors — but hear this: everything you gave, every late night, every time you pushed through, <em>that is worth more than any medal.</em> And college? That's your fresh start. I have no doubt you'll be chasing dean's list, maybe even latin honors. <em>Watch.</em></p>
+      <br>
+      <p>Proud of you, Kaye. <em>Always.</em></p>
+    </div>
+
+    <div class="divider-ornament reveal">
+      <div class="divider-line"></div>
+      <div class="divider-diamond"></div>
+      <div class="divider-line"></div>
+    </div>
+
+    <div class="message-sig reveal">
+      <span class="sig-from">with so much pride,</span>
+      <span class="sig-name">Kiko 🌻</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══ SECTION 5: CLOSING ══ -->
+<section id="closing">
+  <canvas id="confetti-canvas"></canvas>
+  <div class="closing-content">
+    <p class="closing-year reveal">2026 · Senior High School · UST</p>
+    <h2 class="closing-title reveal">Now go be<br><em>Dr. Aquino.</em></h2>
+    <p class="closing-tagline reveal">The world's ready for you. Are you ready for it?</p>
+
+    <div class="path-row reveal">
+      <span class="path-chip current">✓ SHS Graduate</span>
+      <span class="path-arrow">→</span>
+      <span class="path-chip">Radtech</span>
+      <span class="path-arrow">→</span>
+      <span class="path-chip">Medical Doctor</span>
+      <span class="path-arrow">→</span>
+      <span class="path-chip">🩺 Dr. Aquino</span>
+    </div>
+
+    <span class="closing-heart">🌻</span>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.2/confetti.browser.min.js"></script>
+<script>
+  /* ── INTRO ── */
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.getElementById('intro').classList.add('hidden');
+    }, 2800);
+  });
+
+  /* ── MUSIC ── */
+  const music = document.getElementById('bg-music');
+  const musicBtn = document.getElementById('music-btn');
+
+  function toggleMusic() {
+    if (music.paused) {
+      music.volume = 0.35;
+      music.play().catch(() => {});
+      musicBtn.classList.remove('muted');
+    } else {
+      music.pause();
+      musicBtn.classList.add('muted');
+    }
+  }
+
+  /* ── SLIDESHOW ── */
+  const slides = document.querySelectorAll('.slide');
+  const dotsContainer = document.getElementById('slide-dots');
+  let current = 0;
+  let timer;
+
+  slides.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i === 0 ? ' active' : '');
+    dot.onclick = () => goTo(i);
+    dotsContainer.appendChild(dot);
+  });
+
+  function goTo(n) {
+    slides[current].classList.remove('active');
+    dotsContainer.children[current].classList.remove('active');
+    current = (n + slides.length) % slides.length;
+    slides[current].classList.add('active');
+    dotsContainer.children[current].classList.add('active');
+    clearInterval(timer);
+    timer = setInterval(() => goTo(current + 1), 4500);
+  }
+
+  timer = setInterval(() => goTo(current + 1), 4500);
+
+  /* ── TOUCH SWIPE ── */
+  let touchStartX = 0;
+  const slideshowEl = document.getElementById('slideshow');
+  slideshowEl.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+  slideshowEl.addEventListener('touchend', e => {
+    const diff = touchStartX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 40) goTo(current + (diff > 0 ? 1 : -1));
+  }, { passive: true });
+
+  /* ── SCROLL REVEAL ── */
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => observer.observe(el));
+
+  /* ── FRIEND VIDEOS ── */
+  function toggleVideo(card) {
+    const video = card.querySelector('video');
+    const overlay = card.querySelector('.video-play-overlay');
+    if (video.paused) {
+      document.querySelectorAll('video').forEach(v => v.pause());
+      document.querySelectorAll('.video-play-overlay').forEach(o => o.style.display = '');
+      video.play().then(() => {
+        requestFullscreen(video);
+      }).catch(() => {});
+      overlay.style.display = 'none';
+    } else {
+      video.pause();
+      overlay.style.display = '';
+    }
+  }
+
+  /* ── FULLSCREEN HELPER ── */
+  function requestFullscreen(el) {
+    if (el.requestFullscreen) el.requestFullscreen();
+    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    else if (el.webkitEnterFullscreen) el.webkitEnterFullscreen();
+  }
+
+  document.addEventListener('fullscreenchange', restoreOverlays);
+  document.addEventListener('webkitfullscreenchange', restoreOverlays);
+  function restoreOverlays() {
+    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+      document.querySelectorAll('video').forEach(v => {
+        if (v.paused) {
+          const overlay = v.closest('.video-card')?.querySelector('.video-play-overlay');
+          if (overlay) overlay.style.display = '';
+        }
+      });
+    }
+  }
+
+  /* ── CONFETTI ── */
+  const closingSection = document.getElementById('closing');
+  const confettiObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { launchConfetti(); confettiObserver.unobserve(e.target); }
+    });
+  }, { threshold: 0.3 });
+  confettiObserver.observe(closingSection);
+
+  function launchConfetti() {
+    const colors = ['#f5d97a', '#c8960b', '#fff3b0', '#ffffff', '#e8c832'];
+    const end = Date.now() + 3500;
+    (function frame() {
+      confetti({ particleCount: 5, angle: 60, spread: 60, origin: { x: 0 }, colors });
+      confetti({ particleCount: 5, angle: 120, spread: 60, origin: { x: 1 }, colors });
+      if (Date.now() < end) requestAnimationFrame(frame);
+    })();
+  }
+</script>
+</body>
+</html>
